@@ -445,6 +445,33 @@
     body:not(.adm) #imprimir {
       display: none
     }
+
+    #resultadoMes h3 {
+      font-size: 1rem;
+      margin: 16px 0 8px
+    }
+
+    #resultadoMes .sim h3 {
+      color: #1e6b34
+    }
+
+    #resultadoMes .nao h3 {
+      color: #a32020
+    }
+
+    #resultadoMes .sim .chip {
+      background: #e3f4e7;
+      border-color: #3d9a57;
+      color: #1e6b34;
+      font-weight: 700
+    }
+
+    #resultadoMes .nao .chip {
+      background: #fde8e8;
+      border-color: #d25555;
+      color: #a32020;
+      font-weight: 700
+    }
   </style>
 </head>
 
@@ -476,6 +503,11 @@
           <label for="obs">Observação</label><textarea id="obs" rows="3"></textarea>
           <div class="row" style="margin-top:14px"><button class="main" id="salvar" disabled>Salvar
               escala</button><button id="cancelar" hidden>Cancelar edição</button></div>
+        </section>
+        <section>
+          <h2>Quem serve no mês</h2>
+          <label for="mesServe">Mês</label><input type="month" id="mesServe">
+          <div id="resultadoMes"></div>
         </section>
         <section>
           <h2>Ministros</h2>
@@ -538,6 +570,7 @@
     }
     function desenharEscalas() {
       const de = $("de").value, ate = $("ate").value, fm = $("fm").value;
+      desenharMes();
       const lista = escalas.filter(e => (!de || e.data >= de) && (!ate || e.data <= ate) && (!fm || e.ministros.some(m => m.id === fm || m.nome.toLowerCase() === (nomeDe(fm, "") || "").toLowerCase())))
         .sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
       $("escalas").replaceChildren(...lista.map(e => {
@@ -553,6 +586,20 @@
         info.append(acoes); card.append(bloco, info); return card
       }));
       if (!lista.length) $("escalas").append(el("p", escalas.length ? "Nenhuma escala com esses filtros." : "Nenhuma escala ainda. Monte a primeira no quadro “Montar escala”.", "vazio"));
+    }
+    function desenharMes() {
+      const mes = $("mesServe").value, caixa = $("resultadoMes");
+      if (!mes || !ministros.length) return caixa.replaceChildren(el("p", mes ? "Nenhum ministro cadastrado." : "Escolha o mês.", "vazio"));
+      const doMes = escalas.filter(e => e.data.startsWith(mes));
+      const contagem = ministros.map(m => ({ nome: m.nome, vezes: doMes.filter(e => e.ministros.some(x => x.id === m.id || x.nome.toLowerCase() === m.nome.toLowerCase())).length }));
+      const grupo = (classe, titulo, lista, texto) => {
+        const g = el("div", null, classe), c = el("div", null, "chips");
+        c.append(...lista.map(m => el("span", texto(m), "chip")));
+        g.append(el("h3", titulo + " (" + lista.length + ")"), lista.length ? c : el("p", "Ninguém.", "vazio")); return g
+      };
+      caixa.replaceChildren(
+        grupo("sim", "✔ Vão servir", contagem.filter(m => m.vezes), m => m.nome + " · " + m.vezes + (m.vezes > 1 ? " vezes" : " vez")),
+        grupo("nao", "✖ Não selecionados", contagem.filter(m => !m.vezes), m => m.nome));
     }
     function limparForm() { editando = null; marcados.clear(); $("data").value = $("hora").value = $("obs").value = ""; $("tituloForm").textContent = "Montar escala"; $("cancelar").hidden = true; desenharMinistros() }
     function editar(e) {
@@ -650,6 +697,10 @@
       a.download = "escala-" + mes + ".xlsx"; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     };
+
+    $("mesServe").value = $("mes").value;
+    $("mesServe").onchange = desenharMes;
+    desenharMes();
   </script>
 </body>
 
