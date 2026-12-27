@@ -441,6 +441,10 @@
     body:not(.adm) main>div {
       display: none
     }
+
+    body:not(.adm) #imprimir {
+      display: none
+    }
   </style>
 </head>
 
@@ -489,12 +493,20 @@
       </div>
       <label for="fm">Ministro</label>
       <div class="row"><select id="fm"></select><button id="limpar" style="flex:none">Limpar filtros</button></div>
+      <div id="imprimir">
+        <div class="row" style="margin-top:14px">
+          <div><label for="mes">Mês para imprimir</label><input type="month" id="mes"></div><button class="main"
+            id="baixar" style="flex:none">Baixar Excel</button>
+        </div>
+        <p id="msgExcel" role="status" style="margin:6px 0 0;color:#8a3b12"></p>
+      </div>
       <div id="escalas" style="margin-top:16px"></div>
     </section>
   </main>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
   <script>
     // COLE AQUI a configuração do seu projeto Firebase
     const firebaseConfig = {
@@ -589,6 +601,55 @@
       }, falha);
       db.collection("escalas").onSnapshot(q => { escalas = docs(q); desenharEscalas(); pronto("e") }, falha);
     }
+
+    // Baixar a escala do mês em Excel, pronta para imprimir
+    $("mes").value = new Date().toLocaleDateString("sv-SE").slice(0, 7);
+    function montarPlanilha(mes) {
+      const lista = escalas.filter(e => e.data.startsWith(mes)).sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
+      if (!lista.length) return null;
+      const titulo = new Date(mes + "-15T12:00").toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet("Escala", {
+        pageSetup: {
+          paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, printTitlesRow: "3:3",
+          margins: { left: .4, right: .4, top: .5, bottom: .6, header: .2, footer: .3 }
+        }, headerFooter: { oddFooter: "&CPágina &P de &N" }
+      });
+      ws.columns = [{ width: 13 }, { width: 17 }, { width: 10 }, { width: 48 }, { width: 40 }];
+      const faixa = (n, texto, tam) => { ws.mergeCells(n, 1, n, 5); const c = ws.getCell(n, 1); c.value = texto; c.font = { name: "Georgia", size: tam, color: { argb: "FF8C6614" } }; c.alignment = { horizontal: "center", vertical: "middle" }; ws.getRow(n).height = tam * 1.8 };
+      faixa(1, "Escala dos Ministros", 20);
+      faixa(2, titulo.charAt(0).toUpperCase() + titulo.slice(1), 14);
+      const borda = { style: "thin", color: { argb: "FFC59B36" } };
+      const linha = (n, valores, cor, fonte) => {
+        valores.forEach((v, i) => {
+          const c = ws.getCell(n, i + 1); c.value = v; c.font = fonte;
+          c.border = { top: borda, left: borda, bottom: borda, right: borda }; c.alignment = { vertical: "middle", wrapText: true, horizontal: i < 3 ? "center" : "left" };
+          if (cor) c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: cor } }
+        })
+      };
+      linha(3, ["Data", "Dia", "Horário", "Ministros", "Observação"], "FFA67C1E", { bold: true, size: 12, color: { argb: "FFFFFFFF" } });
+      ws.getRow(3).height = 22;
+      lista.forEach((e, i) => {
+        const d = new Date(e.data + "T12:00"), dia = d.toLocaleDateString("pt-BR", { weekday: "long" });
+        const nomes = e.ministros.map(m => nomeDe(m.id, m.nome)).join(", "), obs = e.obs || "";
+        linha(i + 4, [d.toLocaleDateString("pt-BR"), dia.charAt(0).toUpperCase() + dia.slice(1), e.hora, nomes, obs], i % 2 ? "FFFBF4E1" : null, { size: 12 });
+        const linhas = (t, largura) => t.split("\n").reduce((n, x) => n + Math.max(1, Math.ceil(x.length / largura)), 0);
+        ws.getRow(i + 4).height = Math.max(linhas(nomes, 42), linhas(obs, 35)) * 17 + 7;
+      });
+      return wb;
+    }
+    $("baixar").onclick = async () => {
+      const msg = t => $("msgExcel").textContent = t; msg("");
+      const mes = $("mes").value;
+      if (!mes) return msg("Escolha o mês.");
+      if (!window.ExcelJS) return msg("Não foi possível preparar o Excel. Confira a internet e atualize a página.");
+      const wb = montarPlanilha(mes);
+      if (!wb) return msg("Não há escalas nesse mês.");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+      a.download = "escala-" + mes + ".xlsx"; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    };
   </script>
 </body>
 
