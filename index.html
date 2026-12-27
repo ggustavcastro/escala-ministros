@@ -1,707 +1,268 @@
 <!doctype html>
 <html lang="pt-BR">
-
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Escala dos Ministros</title>
-  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mulish:wght@400;600;700&display=swap"
-    rel="stylesheet">
-  <style>
-    :root {
-      box-sizing: border-box;
-      --bg: #fffdf8;
-      --card: #fff;
-      --ink: #3b3222;
-      --soft: #7d715a;
-      --gold: #a67c1e;
-      --gold2: #d9b55a;
-      --line: #eadfbf;
-      --tint: #fbf4e1;
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px)
-    }
-
-    html {
-      scroll-padding-top: env(safe-area-inset-top, 0px);
-      color-scheme: light
-    }
-
-    *,
-    *:before,
-    *:after {
-      box-sizing: inherit
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font: 16px/1.5 Mulish, system-ui, sans-serif
-    }
-
-    header {
-      text-align: center;
-      padding: 32px 16px 22px;
-      border-bottom: 3px double var(--gold2)
-    }
-
-    h1,
-    h2 {
-      font-family: Marcellus, Georgia, serif;
-      font-weight: 400;
-      margin: 0
-    }
-
-    h1 {
-      font-size: 2.3rem;
-      color: var(--gold)
-    }
-
-    h2 {
-      font-size: 1.45rem;
-      margin-bottom: 14px
-    }
-
-    header p {
-      margin: 4px 0 0;
-      color: var(--soft)
-    }
-
-    main {
-      max-width: 1040px;
-      margin: auto;
-      padding: 24px 16px;
-      display: grid;
-      gap: 24px;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-      align-items: start
-    }
-
-    @media(max-width:760px) {
-      main {
-        grid-template-columns: minmax(0, 1fr)
-      }
-    }
-
-    section {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-top: 4px solid var(--gold2);
-      border-radius: 6px;
-      padding: 20px;
-      margin-bottom: 24px
-    }
-
-    label {
-      display: block;
-      font-weight: 600;
-      font-size: .9rem;
-      margin: 12px 0 4px
-    }
-
-    input,
-    select,
-    textarea {
-      width: 100%;
-      font: inherit;
-      color: inherit;
-      background: #fff;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      padding: 9px 11px
-    }
-
-    :focus-visible {
-      outline: 3px solid var(--gold2);
-      outline-offset: 1px
-    }
-
-    .row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: end
-    }
-
-    .row>* {
-      flex: 1;
-      min-width: 130px
-    }
-
-    button {
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-      border: 1px solid var(--gold);
-      background: #fff;
-      color: var(--gold);
-      border-radius: 30px;
-      padding: 8px 18px
-    }
-
-    button.main {
-      background: linear-gradient(135deg, #a67c1e, #c59b36);
-      color: #fff
-    }
-
-    button:disabled {
-      opacity: .5;
-      cursor: default
-    }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px
-    }
-
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      border: 1px solid var(--line);
-      background: var(--tint);
-      border-radius: 30px;
-      padding: 5px 13px;
-      font-size: .92rem
-    }
-
-    .chip[aria-pressed=true] {
-      background: var(--gold);
-      border-color: var(--gold);
-      color: #fff
-    }
-
-    button.chip {
-      color: var(--ink);
-      font-weight: 600
-    }
-
-    button.chip[aria-pressed=true] {
-      color: #fff
-    }
-
-    .x {
-      border: 0;
-      background: none;
-      padding: 0 2px
-    }
-
-    .escala {
-      display: flex;
-      gap: 16px;
-      padding: 16px 0;
-      border-top: 1px solid var(--line)
-    }
-
-    .data {
-      flex: none;
-      width: 74px;
-      height: 94px;
-      border: 2px solid var(--gold2);
-      border-radius: 40px 40px 4px 4px;
-      background: var(--tint);
-      text-align: center;
-      padding-top: 14px;
-      line-height: 1.1
-    }
-
-    .data b {
-      display: block;
-      font: 2rem Marcellus, Georgia, serif;
-      color: var(--gold)
-    }
-
-    .info {
-      flex: 1;
-      min-width: 0;
-      overflow-wrap: anywhere
-    }
-
-    .info p {
-      margin: 6px 0;
-      color: var(--soft);
-      white-space: pre-wrap
-    }
-
-    .acoes {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px
-    }
-
-    .acoes button {
-      font-size: .85rem;
-      padding: 4px 14px
-    }
-
-    #aviso {
-      color: #8a3b12;
-      text-align: center;
-      font-weight: 600;
-      min-height: 1.5em;
-      margin: 10px 16px 0
-    }
-
-    .vazio {
-      color: var(--soft)
-    }
-
-    [hidden] {
-      display: none !important
-    }
-
-    #entrar,
-    #sair {
-      margin-top: 14px
-    }
-
-    #login .main {
-      margin-top: 8px
-    }
-
-    body:not(.adm) #gestao,
-    body:not(.adm) .acoes {
-      display: none
-    }
-
-    body.adm #login {
-      display: none
-    }
-
-    #escalas .escala {
-      gap: 18px;
-      margin-bottom: 16px;
-      padding: 16px;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: linear-gradient(135deg, #fff 55%, var(--tint));
-      box-shadow: 0 8px 22px rgba(166, 124, 30, .14)
-    }
-
-    #escalas .data {
-      align-self: flex-start;
-      width: 84px;
-      height: 112px;
-      padding-top: 22px;
-      color: #fff;
-      background: linear-gradient(160deg, #d9b55a, #946c12);
-      border: 3px solid #fff;
-      outline: 1px solid var(--gold2);
-      border-radius: 44px 44px 10px 10px
-    }
-
-    #escalas .data b {
-      color: #fff;
-      font-size: 2.5rem
-    }
-
-    #escalas .info>strong {
-      display: block;
-      font: 1.7rem Marcellus, Georgia, serif;
-      color: var(--gold);
-      border-bottom: 1px solid var(--gold2);
-      padding-bottom: 6px;
-      margin-bottom: 12px
-    }
-
-    #escalas .chip {
-      background: #fff;
-      border-color: var(--gold2);
-      font-weight: 600;
-      padding: 5px 14px;
-      text-transform: capitalize
-    }
-
-    #escalas .info p {
-      margin: 12px 0 0;
-      padding: 8px 12px;
-      border-left: 3px solid var(--gold2);
-      background: #fff;
-      border-radius: 0 8px 8px 0;
-      font-style: italic
-    }
-
-    #escalas .acoes {
-      justify-content: flex-end;
-      margin-top: 14px
-    }
-
-    #escalas .acoes button:hover {
-      background: var(--gold);
-      color: #fff
-    }
-
-    @media(max-width:600px) {
-      header {
-        padding: 22px 14px 16px
-      }
-
-      h1 {
-        font-size: 1.8rem
-      }
-
-      main {
-        padding: 14px 10px;
-        gap: 0
-      }
-
-      body:not(.adm) main>div {
-        order: 2
-      }
-
-      section {
-        padding: 14px;
-        margin-bottom: 16px
-      }
-
-      input,
-      select,
-      textarea {
-        font-size: 16px;
-        min-height: 46px
-      }
-
-      button {
-        min-height: 44px
-      }
-
-      .row>* {
-        min-width: 100%
-      }
-
-      .row>button {
-        width: 100%
-      }
-
-      button.x {
-        min-width: 36px
-      }
-
-      #escalas .escala {
-        gap: 12px;
-        padding: 12px
-      }
-
-      #escalas .data {
-        width: 66px;
-        height: 92px;
-        padding-top: 18px
-      }
-
-      #escalas .data b {
-        font-size: 1.9rem
-      }
-
-      #escalas .info>strong {
-        font-size: 1.4rem
-      }
-
-      #escalas .acoes button {
-        flex: 1
-      }
-    }
-
-    header {
-      position: relative;
-      padding-top: 60px
-    }
-
-    #entrar,
-    #sair {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      margin: 0
-    }
-
-    #entrar {
-      width: 44px;
-      height: 44px;
-      padding: 0;
-      opacity: .6;
-      border-color: var(--line)
-    }
-
-    #login {
-      position: fixed;
-      top: 66px;
-      right: 12px;
-      width: min(320px, calc(100% - 24px));
-      z-index: 10;
-      box-shadow: 0 14px 40px rgba(60, 45, 10, .25)
-    }
-
-    body:not(.adm) main {
-      grid-template-columns: minmax(0, 1fr);
-      max-width: 600px
-    }
-
-    body:not(.adm) main>div {
-      display: none
-    }
-
-    body:not(.adm) #imprimir {
-      display: none
-    }
-
-    #resultadoMes h3 {
-      font-size: 1rem;
-      margin: 16px 0 8px
-    }
-
-    #resultadoMes .sim h3 {
-      color: #1e6b34
-    }
-
-    #resultadoMes .nao h3 {
-      color: #a32020
-    }
-
-    #resultadoMes .sim .chip {
-      background: #e3f4e7;
-      border-color: #3d9a57;
-      color: #1e6b34;
-      font-weight: 700
-    }
-
-    #resultadoMes .nao .chip {
-      background: #fde8e8;
-      border-color: #d25555;
-      color: #a32020;
-      font-weight: 700
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escala dos Ministros</title>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--bg:#fffdf8;--card:#fff;--ink:#3b3222;--soft:#7d715a;--gold:#a67c1e;--gold2:#d9b55a;--line:#eadfbf;--tint:#fbf4e1;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);color-scheme:light}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mulish,system-ui,sans-serif}
+header{text-align:center;padding:32px 16px 22px;border-bottom:3px double var(--gold2)}
+h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400;margin:0}
+h1{font-size:2.3rem;color:var(--gold)}h2{font-size:1.45rem;margin-bottom:14px}
+header p{margin:4px 0 0;color:var(--soft)}
+main{max-width:1040px;margin:auto;padding:24px 16px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold2);border-radius:6px;padding:20px;margin-bottom:24px}
+label{display:block;font-weight:600;font-size:.9rem;margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:6px;padding:9px 11px}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:1px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1;min-width:130px}
+button{font:inherit;font-weight:700;cursor:pointer;border:1px solid var(--gold);background:#fff;color:var(--gold);border-radius:30px;padding:8px 18px}
+button.main{background:linear-gradient(135deg,#a67c1e,#c59b36);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--tint);border-radius:30px;padding:5px 13px;font-size:.92rem}
+.chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#fff}
+button.chip{color:var(--ink);font-weight:600}button.chip[aria-pressed=true]{color:#fff}
+.x{border:0;background:none;padding:0 2px}
+.escala{display:flex;gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.data{flex:none;width:74px;height:94px;border:2px solid var(--gold2);border-radius:40px 40px 4px 4px;background:var(--tint);text-align:center;padding-top:14px;line-height:1.1}
+.data b{display:block;font:2rem Marcellus,Georgia,serif;color:var(--gold)}
+.info{flex:1;min-width:0;overflow-wrap:anywhere}.info p{margin:6px 0;color:var(--soft);white-space:pre-wrap}
+.acoes{display:flex;gap:8px;margin-top:8px}.acoes button{font-size:.85rem;padding:4px 14px}
+#aviso{color:#8a3b12;text-align:center;font-weight:600;min-height:1.5em;margin:10px 16px 0}
+.vazio{color:var(--soft)}
+[hidden]{display:none!important}
+#entrar,#sair{margin-top:14px}
+#login .main{margin-top:8px}
+body:not(.adm) #gestao,body:not(.adm) .acoes{display:none}
+body.adm #login{display:none}
+#escalas .escala{gap:18px;margin-bottom:16px;padding:16px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,#fff 55%,var(--tint));box-shadow:0 8px 22px rgba(166,124,30,.14)}
+#escalas .data{align-self:flex-start;width:84px;height:112px;padding-top:22px;color:#fff;background:linear-gradient(160deg,#d9b55a,#946c12);border:3px solid #fff;outline:1px solid var(--gold2);border-radius:44px 44px 10px 10px}
+#escalas .data b{color:#fff;font-size:2.5rem}
+#escalas .info>strong{display:block;font:1.7rem Marcellus,Georgia,serif;color:var(--gold);border-bottom:1px solid var(--gold2);padding-bottom:6px;margin-bottom:12px}
+#escalas .chip{background:#fff;border-color:var(--gold2);font-weight:600;padding:5px 14px;text-transform:capitalize}
+#escalas .info p{margin:12px 0 0;padding:8px 12px;border-left:3px solid var(--gold2);background:#fff;border-radius:0 8px 8px 0;font-style:italic}
+#escalas .acoes{justify-content:flex-end;margin-top:14px}
+#escalas .acoes button:hover{background:var(--gold);color:#fff}
+@media(max-width:600px){
+header{padding:22px 14px 16px}h1{font-size:1.8rem}
+main{padding:14px 10px;gap:0}
+body:not(.adm) main>div{order:2}
+section{padding:14px;margin-bottom:16px}
+input,select,textarea{font-size:16px;min-height:46px}
+button{min-height:44px}
+.row>*{min-width:100%}
+.row>button{width:100%}
+button.x{min-width:36px}
+#escalas .escala{gap:12px;padding:12px}
+#escalas .data{width:66px;height:92px;padding-top:18px}
+#escalas .data b{font-size:1.9rem}
+#escalas .info>strong{font-size:1.4rem}
+#escalas .acoes button{flex:1}
+}
+header{position:relative;padding-top:60px}
+#entrar,#sair{position:absolute;top:12px;right:12px;margin:0}
+#entrar{width:44px;height:44px;padding:0;opacity:.6;border-color:var(--line)}
+#login{position:fixed;top:66px;right:12px;width:min(320px,calc(100% - 24px));z-index:10;box-shadow:0 14px 40px rgba(60,45,10,.25)}
+body:not(.adm) main{grid-template-columns:minmax(0,1fr);max-width:600px}
+body:not(.adm) main>div{display:none}
+body:not(.adm) #imprimir{display:none}
+#resultadoMes h3{font-size:1rem;margin:16px 0 8px}
+#resultadoMes .sim h3{color:#1e6b34}#resultadoMes .nao h3{color:#a32020}
+#resultadoMes .sim .chip{background:#e3f4e7;border-color:#3d9a57;color:#1e6b34;font-weight:700}
+#resultadoMes .nao .chip{background:#fde8e8;border-color:#d25555;color:#a32020;font-weight:700}
+</style>
 </head>
-
 <body>
-  <header>
-    <h1>Escala dos Ministros</h1>
-    <p>Servir com alegria, cada um no seu dia e hora</p><button id="entrar" aria-label="Acesso da coordenação"
-      title="Acesso da coordenação">🔒</button><button id="sair" hidden>Sair</button>
-  </header>
-  <section id="login" hidden>
-    <h2>Entrar</h2>
-    <label for="user">Usuário</label><input id="user" autocomplete="username" autocapitalize="none">
-    <label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password">
-    <p id="erro" role="alert"></p><button class="main" id="ok">Entrar</button>
-  </section>
+<header><h1>Escala dos Ministros</h1><p>Servir com alegria, cada um no seu dia e hora</p><button id="entrar" aria-label="Acesso da coordenação" title="Acesso da coordenação">🔒</button><button id="sair" hidden>Sair</button></header>
+<section id="login" hidden><h2>Entrar</h2>
+<label for="user">Usuário</label><input id="user" autocomplete="username" autocapitalize="none">
+<label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password">
+<p id="erro" role="alert"></p><button class="main" id="ok">Entrar</button></section>
 
-  <div id="aviso" role="status">Carregando…</div>
-  <main>
-    <div>
-      <div id="gestao">
-        <section>
-          <h2 id="tituloForm">Montar escala</h2>
-          <div class="row">
-            <div><label for="data">Data</label><input type="date" id="data"></div>
-            <div><label for="hora">Horário</label><input type="time" id="hora"></div>
-          </div>
-          <label>Ministros (<span id="qtd">0</span> selecionados)</label>
-          <div class="chips" id="sel"></div>
-          <label for="obs">Observação</label><textarea id="obs" rows="3"></textarea>
-          <div class="row" style="margin-top:14px"><button class="main" id="salvar" disabled>Salvar
-              escala</button><button id="cancelar" hidden>Cancelar edição</button></div>
-        </section>
-        <section>
-          <h2>Quem serve no mês</h2>
-          <label for="mesServe">Mês</label><input type="month" id="mesServe">
-          <div id="resultadoMes"></div>
-        </section>
-        <section>
-          <h2>Ministros</h2>
-          <div class="row"><input id="nome" placeholder="Nome do ministro" aria-label="Nome do ministro"
-              maxlength="80"><button class="main" id="add" style="flex:none" disabled>Adicionar</button></div>
-          <div class="chips" id="lista" style="margin-top:14px"></div>
-        </section>
-      </div>
-    </div>
-    <section>
-      <h2>Todas as escalas</h2>
-      <div class="row">
-        <div><label for="de">De</label><input type="date" id="de"></div>
-        <div><label for="ate">Até</label><input type="date" id="ate"></div>
-      </div>
-      <label for="fm">Ministro</label>
-      <div class="row"><select id="fm"></select><button id="limpar" style="flex:none">Limpar filtros</button></div>
-      <div id="imprimir">
-        <div class="row" style="margin-top:14px">
-          <div><label for="mes">Mês para imprimir</label><input type="month" id="mes"></div><button class="main"
-            id="baixar" style="flex:none">Baixar Excel</button>
-        </div>
-        <p id="msgExcel" role="status" style="margin:6px 0 0;color:#8a3b12"></p>
-      </div>
-      <div id="escalas" style="margin-top:16px"></div>
-    </section>
-  </main>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
-  <script>
-    // COLE AQUI a configuração do seu projeto Firebase
-    const firebaseConfig = {
-      apiKey: "AIzaSyAlg86YhZy7E-G2u6Jm7f-LLi8SX9N-M40",
-      authDomain: "escala-de-ministros-1fb98.firebaseapp.com",
-      projectId: "escala-de-ministros-1fb98",
-      appId: "1:918623415700:web:1626fb4c51eda3aecff381"
-    };
-    const $ = id => document.getElementById(id);
-    let db = null, ministros = [], escalas = [], marcados = new Set(), editando = null;
-    function el(tag, txt, cls) { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e }
-    const aviso = t => $("aviso").textContent = t || "";
-    const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-    const nomeDe = (id, reserva) => (ministros.find(m => m.id === id) || {}).nome || reserva;
-    async function gravar(fn) { try { await fn(); aviso(); return true } catch (e) { aviso("Não foi possível salvar. Verifique sua conexão e se você tem permissão para editar."); return false } }
-    function confirmar(txt, acao) { const b = el("button", txt); let ok = false; b.onclick = () => { if (ok) return acao(); ok = true; b.textContent = "Confirmar?"; setTimeout(() => { ok = false; b.textContent = txt }, 3000) }; return b }
+<div id="aviso" role="status">Carregando…</div>
+<main>
+<div>
+<div id="gestao">
+<section>
+<h2 id="tituloForm">Montar escala</h2>
+<div class="row"><div><label for="data">Data</label><input type="date" id="data"></div><div><label for="hora">Horário</label><input type="time" id="hora"></div></div>
+<label>Ministros (<span id="qtd">0</span> selecionados)</label><div class="chips" id="sel"></div>
+<label for="obs">Observação</label><textarea id="obs" rows="3"></textarea>
+<div class="row" style="margin-top:14px"><button class="main" id="salvar" disabled>Salvar escala</button><button id="cancelar" hidden>Cancelar edição</button></div>
+</section>
+<section>
+<h2>Quem serve no mês</h2>
+<label for="mesServe">Mês</label><input type="month" id="mesServe">
+<div id="resultadoMes"></div>
+</section>
+<section>
+<h2>Ministros</h2>
+<div class="row"><input id="nome" placeholder="Nome do ministro" aria-label="Nome do ministro" maxlength="80"><button class="main" id="add" style="flex:none" disabled>Adicionar</button></div>
+<div class="chips" id="lista" style="margin-top:14px"></div>
+</section>
+</div>
+</div>
+<section>
+<h2>Todas as escalas</h2>
+<div class="row"><div><label for="de">De</label><input type="date" id="de"></div><div><label for="ate">Até</label><input type="date" id="ate"></div></div>
+<label for="fm">Ministro</label>
+<div class="row"><select id="fm"></select><button id="limpar" style="flex:none">Limpar filtros</button></div>
+<div id="imprimir"><div class="row" style="margin-top:14px"><div><label for="mes">Mês para imprimir</label><input type="month" id="mes"></div><button class="main" id="baixar" style="flex:none">Baixar Excel</button></div>
+<p id="msgExcel" role="status" style="margin:6px 0 0;color:#8a3b12"></p></div>
+<div id="escalas" style="margin-top:16px"></div>
+</section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script>
+// COLE AQUI a configuração do seu projeto Firebase
+const firebaseConfig={
+  apiKey:"AIzaSyAlg86YhZy7E-G2u6Jm7f-LLi8SX9N-M40",
+  authDomain:"escala-de-ministros-1fb98.firebaseapp.com",
+  projectId:"escala-de-ministros-1fb98",
+  appId:"1:918623415700:web:1626fb4c51eda3aecff381"
+};
+const $=id=>document.getElementById(id);
+let db=null,ministros=[],escalas=[],marcados=new Set(),editando=null;
+function el(tag,txt,cls){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
+const aviso=t=>$("aviso").textContent=t||"";
+const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const nomeDe=(id,reserva)=>(ministros.find(m=>m.id===id)||{}).nome||reserva;
+async function gravar(fn){try{await fn();aviso();return true}catch(e){aviso("Não foi possível salvar. Verifique sua conexão e se você tem permissão para editar.");return false}}
+function confirmar(txt,acao){const b=el("button",txt);let ok=false;b.onclick=()=>{if(ok)return acao();ok=true;b.textContent="Confirmar?";setTimeout(()=>{ok=false;b.textContent=txt},3000)};return b}
 
-    function desenharMinistros() {
-      $("sel").replaceChildren(...ministros.map(m => {
-        const b = el("button", m.nome, "chip"); b.type = "button"; b.setAttribute("aria-pressed", marcados.has(m.id));
-        b.onclick = () => { marcados.has(m.id) ? marcados.delete(m.id) : marcados.add(m.id); b.setAttribute("aria-pressed", marcados.has(m.id)); $("qtd").textContent = marcados.size }; return b
-      }));
-      if (!ministros.length) $("sel").append(el("span", "Adicione os ministros no quadro abaixo.", "vazio"));
-      $("lista").replaceChildren(...ministros.map(m => { const c = el("span", m.nome, "chip"), x = confirmar("✕", () => gravar(() => db.doc("ministros/" + m.id).delete())); x.className = "x"; x.setAttribute("aria-label", "Remover " + m.nome); c.append(x); return c }));
-      const atual = $("fm").value;
-      $("fm").replaceChildren(new Option("Todos", ""), ...ministros.map(m => new Option(m.nome, m.id)));
-      $("fm").value = ministros.some(m => m.id === atual) ? atual : "";
-      $("qtd").textContent = marcados.size;
-    }
-    function desenharEscalas() {
-      const de = $("de").value, ate = $("ate").value, fm = $("fm").value;
-      desenharMes();
-      const lista = escalas.filter(e => (!de || e.data >= de) && (!ate || e.data <= ate) && (!fm || e.ministros.some(m => m.id === fm || m.nome.toLowerCase() === (nomeDe(fm, "") || "").toLowerCase())))
-        .sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
-      $("escalas").replaceChildren(...lista.map(e => {
-        const d = new Date(e.data + "T12:00"), card = el("article", null, "escala"), bloco = el("div", null, "data"), info = el("div", null, "info"), nomes = el("div", null, "chips"), acoes = el("div", null, "acoes");
-        bloco.append(el("b", d.getDate()), el("span", d.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "") + " " + d.getFullYear()));
-        bloco.lastChild.style.fontSize = ".75rem";
-        nomes.append(...e.ministros.map(m => { const n = nomeDe(m.id, m.nome), c = el("span", n, "chip"); c.dataset.inicial = n.charAt(0); return c }));
-        const dia = d.toLocaleDateString("pt-BR", { weekday: "long" });
-        info.append(el("strong", dia.charAt(0).toUpperCase() + dia.slice(1) + ", " + e.hora), nomes);
-        if (e.obs) info.append(el("p", e.obs));
-        const ed = el("button", "Editar"); ed.onclick = () => editar(e);
-        acoes.append(ed, confirmar("Excluir", async () => { if (await gravar(() => db.doc("escalas/" + e.id).delete()) && editando === e.id) limparForm() }));
-        info.append(acoes); card.append(bloco, info); return card
-      }));
-      if (!lista.length) $("escalas").append(el("p", escalas.length ? "Nenhuma escala com esses filtros." : "Nenhuma escala ainda. Monte a primeira no quadro “Montar escala”.", "vazio"));
-    }
-    function desenharMes() {
-      const mes = $("mesServe").value, caixa = $("resultadoMes");
-      if (!mes || !ministros.length) return caixa.replaceChildren(el("p", mes ? "Nenhum ministro cadastrado." : "Escolha o mês.", "vazio"));
-      const doMes = escalas.filter(e => e.data.startsWith(mes));
-      const contagem = ministros.map(m => ({ nome: m.nome, vezes: doMes.filter(e => e.ministros.some(x => x.id === m.id || x.nome.toLowerCase() === m.nome.toLowerCase())).length }));
-      const grupo = (classe, titulo, lista, texto) => {
-        const g = el("div", null, classe), c = el("div", null, "chips");
-        c.append(...lista.map(m => el("span", texto(m), "chip")));
-        g.append(el("h3", titulo + " (" + lista.length + ")"), lista.length ? c : el("p", "Ninguém.", "vazio")); return g
-      };
-      caixa.replaceChildren(
-        grupo("sim", "✔ Vão servir", contagem.filter(m => m.vezes), m => m.nome + " · " + m.vezes + (m.vezes > 1 ? " vezes" : " vez")),
-        grupo("nao", "✖ Não selecionados", contagem.filter(m => !m.vezes), m => m.nome));
-    }
-    function limparForm() { editando = null; marcados.clear(); $("data").value = $("hora").value = $("obs").value = ""; $("tituloForm").textContent = "Montar escala"; $("cancelar").hidden = true; desenharMinistros() }
-    function editar(e) {
-      editando = e.id; marcados = new Set(e.ministros.map(m => m.id).filter(id => ministros.some(m => m.id === id)));
-      $("data").value = e.data; $("hora").value = e.hora; $("obs").value = e.obs || ""; $("tituloForm").textContent = "Editar escala"; $("cancelar").hidden = false; desenharMinistros(); $("tituloForm").scrollIntoView({ behavior: "smooth" })
-    }
+function desenharMinistros(){
+  $("sel").replaceChildren(...ministros.map(m=>{const b=el("button",m.nome,"chip");b.type="button";b.setAttribute("aria-pressed",marcados.has(m.id));
+    b.onclick=()=>{marcados.has(m.id)?marcados.delete(m.id):marcados.add(m.id);b.setAttribute("aria-pressed",marcados.has(m.id));$("qtd").textContent=marcados.size};return b}));
+  if(!ministros.length)$("sel").append(el("span","Adicione os ministros no quadro abaixo.","vazio"));
+  $("lista").replaceChildren(...ministros.map(m=>{const c=el("span",m.nome,"chip"),x=confirmar("✕",()=>gravar(()=>db.doc("ministros/"+m.id).delete()));x.className="x";x.setAttribute("aria-label","Remover "+m.nome);c.append(x);return c}));
+  const atual=$("fm").value;
+  $("fm").replaceChildren(new Option("Todos",""),...ministros.map(m=>new Option(m.nome,m.id)));
+  $("fm").value=ministros.some(m=>m.id===atual)?atual:"";
+  $("qtd").textContent=marcados.size;
+}
+function desenharEscalas(){
+  const de=$("de").value,ate=$("ate").value,fm=$("fm").value;
+  desenharMes();
+  const lista=escalas.filter(e=>(!de||e.data>=de)&&(!ate||e.data<=ate)&&(!fm||e.ministros.some(m=>m.id===fm||m.nome.toLowerCase()===(nomeDe(fm,"")||"").toLowerCase())))
+    .sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora));
+  $("escalas").replaceChildren(...lista.map(e=>{
+    const d=new Date(e.data+"T12:00"),card=el("article",null,"escala"),bloco=el("div",null,"data"),info=el("div",null,"info"),nomes=el("div",null,"chips"),acoes=el("div",null,"acoes");
+    bloco.append(el("b",d.getDate()),el("span",d.toLocaleDateString("pt-BR",{month:"short"}).replace(".","")+" "+d.getFullYear()));
+    bloco.lastChild.style.fontSize=".75rem";
+    nomes.append(...e.ministros.map(m=>{const n=nomeDe(m.id,m.nome),c=el("span",n,"chip");c.dataset.inicial=n.charAt(0);return c}));
+    const dia=d.toLocaleDateString("pt-BR",{weekday:"long"});
+    info.append(el("strong",dia.charAt(0).toUpperCase()+dia.slice(1)+", "+e.hora),nomes);
+    if(e.obs)info.append(el("p",e.obs));
+    const ed=el("button","Editar");ed.onclick=()=>editar(e);
+    acoes.append(ed,confirmar("Excluir",async()=>{if(await gravar(()=>db.doc("escalas/"+e.id).delete())&&editando===e.id)limparForm()}));
+    info.append(acoes);card.append(bloco,info);return card}));
+  if(!lista.length)$("escalas").append(el("p",escalas.length?"Nenhuma escala com esses filtros.":"Nenhuma escala ainda. Monte a primeira no quadro “Montar escala”.","vazio"));
+}
+function desenharMes(){
+  const mes=$("mesServe").value,caixa=$("resultadoMes");
+  if(!mes||!ministros.length)return caixa.replaceChildren(el("p",mes?"Nenhum ministro cadastrado.":"Escolha o mês.","vazio"));
+  const doMes=escalas.filter(e=>e.data.startsWith(mes));
+  const contagem=ministros.map(m=>({nome:m.nome,vezes:doMes.filter(e=>e.ministros.some(x=>x.id===m.id||x.nome.toLowerCase()===m.nome.toLowerCase())).length}));
+  const grupo=(classe,titulo,lista,texto)=>{const g=el("div",null,classe),c=el("div",null,"chips");
+    c.append(...lista.map(m=>el("span",texto(m),"chip")));
+    g.append(el("h3",titulo+" ("+lista.length+")"),lista.length?c:el("p","Ninguém.","vazio"));return g};
+  caixa.replaceChildren(
+    grupo("sim","✔ Vão servir",contagem.filter(m=>m.vezes),m=>m.nome+" · "+m.vezes+(m.vezes>1?" vezes":" vez")),
+    grupo("nao","✖ Não selecionados",contagem.filter(m=>!m.vezes),m=>m.nome));
+}
+function limparForm(){editando=null;marcados.clear();$("data").value=$("hora").value=$("obs").value="";$("tituloForm").textContent="Montar escala";$("cancelar").hidden=true;desenharMinistros()}
+function editar(e){editando=e.id;marcados=new Set(e.ministros.map(m=>m.id).filter(id=>ministros.some(m=>m.id===id)));
+  $("data").value=e.data;$("hora").value=e.hora;$("obs").value=e.obs||"";$("tituloForm").textContent="Editar escala";$("cancelar").hidden=false;desenharMinistros();$("tituloForm").scrollIntoView({behavior:"smooth"})}
 
-    $("add").onclick = async () => {
-      const nome = $("nome").value.trim(); if (!nome) return aviso("Digite o nome do ministro.");
-      if (ministros.some(m => m.nome.toLowerCase() === nome.toLowerCase())) return aviso("Esse ministro já está cadastrado.");
-      const id = novoId(); $("nome").value = ""; if (!await gravar(() => db.doc("ministros/" + id).set({ nome }))) $("nome").value = nome
-    };
-    $("nome").onkeydown = e => { if (e.key === "Enter" && !$("add").disabled) $("add").click() };
-    $("salvar").onclick = async () => {
-      const data = $("data").value, hora = $("hora").value;
-      if (!data || !hora || !marcados.size) return aviso("Informe a data, o horário e pelo menos um ministro.");
-      const id = editando || novoId(), obj = { data, hora, obs: $("obs").value.trim(), ministros: ministros.filter(m => marcados.has(m.id)).map(m => ({ id: m.id, nome: m.nome })) };
-      $("salvar").disabled = true; if (await gravar(() => db.doc("escalas/" + id).set(obj))) limparForm(); $("salvar").disabled = false
-    };
-    $("cancelar").onclick = limparForm;
-    $("de").onchange = () => { const d = $("de").value, a = $("ate").value; if (!d) $("ate").value = ""; else if (!a || a < d) $("ate").value = d; desenharEscalas() };
-    $("ate").onchange = () => { const d = $("de").value, a = $("ate").value; if (a && d && d > a) $("de").value = a; desenharEscalas() };
-    $("fm").onchange = () => { $("de").value = $("ate").value = ""; desenharEscalas() };
-    $("limpar").onclick = () => { $("de").value = $("ate").value = $("fm").value = ""; desenharEscalas() };
+$("add").onclick=async()=>{const nome=$("nome").value.trim();if(!nome)return aviso("Digite o nome do ministro.");
+  if(ministros.some(m=>m.nome.toLowerCase()===nome.toLowerCase()))return aviso("Esse ministro já está cadastrado.");
+  const id=novoId();$("nome").value="";if(!await gravar(()=>db.doc("ministros/"+id).set({nome})))$("nome").value=nome};
+$("nome").onkeydown=e=>{if(e.key==="Enter"&&!$("add").disabled)$("add").click()};
+$("salvar").onclick=async()=>{const data=$("data").value,hora=$("hora").value;
+  if(!data||!hora||!marcados.size)return aviso("Informe a data, o horário e pelo menos um ministro.");
+  const id=editando||novoId(),obj={data,hora,obs:$("obs").value.trim(),ministros:ministros.filter(m=>marcados.has(m.id)).map(m=>({id:m.id,nome:m.nome}))};
+  $("salvar").disabled=true;if(await gravar(()=>db.doc("escalas/"+id).set(obj)))limparForm();$("salvar").disabled=false};
+$("cancelar").onclick=limparForm;
+$("de").onchange=()=>{const d=$("de").value,a=$("ate").value;if(!d)$("ate").value="";else if(!a||a<d)$("ate").value=d;desenharEscalas()};
+$("ate").onchange=()=>{const d=$("de").value,a=$("ate").value;if(a&&d&&d>a)$("de").value=a;desenharEscalas()};
+$("fm").onchange=()=>{$("de").value=$("ate").value="";desenharEscalas()};
+$("limpar").onclick=()=>{$("de").value=$("ate").value=$("fm").value="";desenharEscalas()};
 
-    function acesso(adm) { $("entrar").hidden = adm; $("login").hidden = true; document.body.classList.toggle("adm", adm); $("sair").hidden = !adm; $("user").value = $("senha").value = ""; $("erro").textContent = ""; }
-    $("entrar").onclick = () => { $("login").hidden = !$("login").hidden; if (!$("login").hidden) $("user").focus() };
-    document.addEventListener("keydown", e => { if (e.key === "Escape") $("login").hidden = true });
-    $("senha").onkeydown = e => { if (e.key === "Enter") $("ok").click() };
+function acesso(adm){$("entrar").hidden=adm;$("login").hidden=true;document.body.classList.toggle("adm",adm);$("sair").hidden=!adm;$("user").value=$("senha").value="";$("erro").textContent="";}
+$("entrar").onclick=()=>{$("login").hidden=!$("login").hidden;if(!$("login").hidden)$("user").focus()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("login").hidden=true});
+$("senha").onkeydown=e=>{if(e.key==="Enter")$("ok").click()};
 
-    desenharMinistros(); desenharEscalas();
-    if (firebaseConfig.apiKey === "COLE_AQUI") { aviso("Falta colar a configuração do Firebase no código.") }
-    else {
-      firebase.initializeApp(firebaseConfig);
-      const auth = firebase.auth(); db = firebase.firestore();
-      $("ok").onclick = async () => { try { await auth.signInWithEmailAndPassword($("user").value.trim().toLowerCase() + "@escalas.app", $("senha").value) } catch (e) { $("erro").textContent = "Não foi possível entrar. Confira o usuário e a senha." } };
-      $("sair").onclick = () => { limparForm(); auth.signOut() };
-      auth.onAuthStateChanged(u => acesso(!!u));
-      const falha = e => aviso("Não foi possível carregar os dados. Erro: " + (e && (e.code || e.message) || "desconhecido"));
-      const lidos = new Set();
-      const pronto = n => { lidos.add(n); if (lidos.size === 2) { aviso(); $("add").disabled = $("salvar").disabled = false } };
-      const docs = q => q.docs.map(d => ({ ...d.data(), id: d.id }));
-      db.collection("ministros").onSnapshot(q => {
-        ministros = docs(q).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
-        marcados.forEach(id => { if (!ministros.some(m => m.id === id)) marcados.delete(id) }); desenharMinistros(); desenharEscalas(); pronto("m")
-      }, falha);
-      db.collection("escalas").onSnapshot(q => { escalas = docs(q); desenharEscalas(); pronto("e") }, falha);
-    }
+desenharMinistros();desenharEscalas();
+if(firebaseConfig.apiKey==="COLE_AQUI"){aviso("Falta colar a configuração do Firebase no código.")}
+else{
+  firebase.initializeApp(firebaseConfig);
+  const auth=firebase.auth();db=firebase.firestore();
+  $("ok").onclick=async()=>{try{await auth.signInWithEmailAndPassword($("user").value.trim().toLowerCase()+"@escalas.app",$("senha").value)}catch(e){$("erro").textContent="Não foi possível entrar. Confira o usuário e a senha."}};
+  $("sair").onclick=()=>{limparForm();auth.signOut()};
+  auth.onAuthStateChanged(u=>acesso(!!u));
+  const falha=e=>aviso("Não foi possível carregar os dados. Erro: "+(e&&(e.code||e.message)||"desconhecido"));
+  const lidos=new Set();
+  const pronto=n=>{lidos.add(n);if(lidos.size===2){aviso();$("add").disabled=$("salvar").disabled=false}};
+  const docs=q=>q.docs.map(d=>({...d.data(),id:d.id}));
+  db.collection("ministros").onSnapshot(q=>{ministros=docs(q).sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
+    marcados.forEach(id=>{if(!ministros.some(m=>m.id===id))marcados.delete(id)});desenharMinistros();desenharEscalas();pronto("m")},falha);
+  db.collection("escalas").onSnapshot(q=>{escalas=docs(q);desenharEscalas();pronto("e")},falha);
+}
 
-    // Baixar a escala do mês em Excel, pronta para imprimir
-    $("mes").value = new Date().toLocaleDateString("sv-SE").slice(0, 7);
-    function montarPlanilha(mes) {
-      const lista = escalas.filter(e => e.data.startsWith(mes)).sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
-      if (!lista.length) return null;
-      const titulo = new Date(mes + "-15T12:00").toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
-      const wb = new ExcelJS.Workbook();
-      const ws = wb.addWorksheet("Escala", {
-        pageSetup: {
-          paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, printTitlesRow: "3:3",
-          margins: { left: .4, right: .4, top: .5, bottom: .6, header: .2, footer: .3 }
-        }, headerFooter: { oddFooter: "&CPágina &P de &N" }
-      });
-      ws.columns = [{ width: 13 }, { width: 17 }, { width: 10 }, { width: 48 }, { width: 40 }];
-      const faixa = (n, texto, tam) => { ws.mergeCells(n, 1, n, 5); const c = ws.getCell(n, 1); c.value = texto; c.font = { name: "Georgia", size: tam, color: { argb: "FF8C6614" } }; c.alignment = { horizontal: "center", vertical: "middle" }; ws.getRow(n).height = tam * 1.8 };
-      faixa(1, "Escala dos Ministros", 20);
-      faixa(2, titulo.charAt(0).toUpperCase() + titulo.slice(1), 14);
-      const borda = { style: "thin", color: { argb: "FFC59B36" } };
-      const linha = (n, valores, cor, fonte) => {
-        valores.forEach((v, i) => {
-          const c = ws.getCell(n, i + 1); c.value = v; c.font = fonte;
-          c.border = { top: borda, left: borda, bottom: borda, right: borda }; c.alignment = { vertical: "middle", wrapText: true, horizontal: i < 3 ? "center" : "left" };
-          if (cor) c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: cor } }
-        })
-      };
-      linha(3, ["Data", "Dia", "Horário", "Ministros", "Observação"], "FFA67C1E", { bold: true, size: 12, color: { argb: "FFFFFFFF" } });
-      ws.getRow(3).height = 22;
-      lista.forEach((e, i) => {
-        const d = new Date(e.data + "T12:00"), dia = d.toLocaleDateString("pt-BR", { weekday: "long" });
-        const nomes = e.ministros.map(m => nomeDe(m.id, m.nome)).join(", "), obs = e.obs || "";
-        linha(i + 4, [d.toLocaleDateString("pt-BR"), dia.charAt(0).toUpperCase() + dia.slice(1), e.hora, nomes, obs], i % 2 ? "FFFBF4E1" : null, { size: 12 });
-        const linhas = (t, largura) => t.split("\n").reduce((n, x) => n + Math.max(1, Math.ceil(x.length / largura)), 0);
-        ws.getRow(i + 4).height = Math.max(linhas(nomes, 42), linhas(obs, 35)) * 17 + 7;
-      });
-      return wb;
-    }
-    $("baixar").onclick = async () => {
-      const msg = t => $("msgExcel").textContent = t; msg("");
-      const mes = $("mes").value;
-      if (!mes) return msg("Escolha o mês.");
-      if (!window.ExcelJS) return msg("Não foi possível preparar o Excel. Confira a internet e atualize a página.");
-      const wb = montarPlanilha(mes);
-      if (!wb) return msg("Não há escalas nesse mês.");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
-      a.download = "escala-" + mes + ".xlsx"; a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    };
+// Baixar a escala do mês em Excel, pronta para imprimir
+$("mes").value=new Date().toLocaleDateString("sv-SE").slice(0,7);
+function montarPlanilha(mes){
+  const lista=escalas.filter(e=>e.data.startsWith(mes)).sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora));
+  if(!lista.length)return null;
+  const titulo=new Date(mes+"-15T12:00").toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+  const wb=new ExcelJS.Workbook();
+  const ws=wb.addWorksheet("Escala",{pageSetup:{paperSize:9,orientation:"portrait",fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,printTitlesRow:"3:3",
+    margins:{left:.4,right:.4,top:.5,bottom:.6,header:.2,footer:.3}},headerFooter:{oddFooter:"&CPágina &P de &N"}});
+  ws.columns=[{width:15},{width:15},{width:10},{width:30},{width:23}];
+  const faixa=(n,texto,tam)=>{ws.mergeCells(n,1,n,5);const c=ws.getCell(n,1);c.value=texto;c.font={name:"Georgia",size:tam,color:{argb:"FF8C6614"}};c.alignment={horizontal:"center",vertical:"middle"};ws.getRow(n).height=tam*1.8};
+  faixa(1,"Escala dos Ministros",20);
+  faixa(2,titulo.charAt(0).toUpperCase()+titulo.slice(1),14);
+  const borda={style:"thin",color:{argb:"FFC59B36"}};
+  const linha=(n,valores,cor,fonte)=>{valores.forEach((v,i)=>{const c=ws.getCell(n,i+1);c.value=v;c.font=fonte;
+    c.border={top:borda,left:borda,bottom:borda,right:borda};c.alignment={vertical:"middle",wrapText:true,horizontal:i<3?"center":"left"};
+    if(cor)c.fill={type:"pattern",pattern:"solid",fgColor:{argb:cor}}})};
+  linha(3,["Data","Dia","Horário","Ministros","Observação"],"FFA67C1E",{bold:true,size:12,color:{argb:"FFFFFFFF"}});
+  ws.getRow(3).height=22;
+  lista.forEach((e,i)=>{
+    const d=new Date(e.data+"T12:00"),dia=d.toLocaleDateString("pt-BR",{weekday:"long"});
+    const nomes=e.ministros.map(m=>nomeDe(m.id,m.nome)).join(", "),obs=e.obs||"";
+    linha(i+4,[d.toLocaleDateString("pt-BR"),dia.charAt(0).toUpperCase()+dia.slice(1),e.hora,nomes,obs],i%2?"FFFBF4E1":null,{size:12});
+    const linhas=(t,largura)=>t.split("\n").reduce((n,x)=>n+Math.max(1,Math.ceil(x.length/largura)),0);
+    ws.getRow(i+4).height=Math.max(linhas(nomes,26),linhas(obs,20))*17+7;
+  });
+  return wb;
+}
+$("baixar").onclick=async()=>{
+  const msg=t=>$("msgExcel").textContent=t;msg("");
+  const mes=$("mes").value;
+  if(!mes)return msg("Escolha o mês.");
+  if(!window.ExcelJS)return msg("Não foi possível preparar o Excel. Confira a internet e atualize a página.");
+  const wb=montarPlanilha(mes);
+  if(!wb)return msg("Não há escalas nesse mês.");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+  a.download="escala-"+mes+".xlsx";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+};
 
-    $("mesServe").value = $("mes").value;
-    $("mesServe").onchange = desenharMes;
-    desenharMes();
-  </script>
+$("mesServe").value=$("mes").value;
+$("mesServe").onchange=desenharMes;
+desenharMes();
+</script>
 </body>
-
 </html>
