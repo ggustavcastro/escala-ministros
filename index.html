@@ -76,10 +76,11 @@ body:not(.adm) #imprimir{display:none}
 #resultadoMes .sim h3{color:#1e6b34}#resultadoMes .nao h3{color:#a32020}
 #resultadoMes .sim .chip{background:#e3f4e7;border-color:#3d9a57;color:#1e6b34;font-weight:700}
 #resultadoMes .nao .chip{background:#fde8e8;border-color:#d25555;color:#a32020;font-weight:700}
+.servir{display:inline-block;margin-top:16px;padding:10px 26px;border-radius:30px;background:linear-gradient(135deg,#a67c1e,#c59b36);color:#fff;font-weight:700;text-decoration:none}
 </style>
 </head>
 <body>
-<header><h1>Escala dos Ministros</h1><p>Servir com alegria, cada um no seu dia e hora</p><button id="entrar" aria-label="Acesso da coordenação" title="Acesso da coordenação">🔒</button><button id="sair" hidden>Sair</button></header>
+<header><h1>Escala dos Ministros</h1><p>Servir com alegria, cada um no seu dia e hora</p><a class="servir" href="como-servir.pdf" target="_blank" rel="noopener">Como servir?</a><button id="entrar" aria-label="Acesso da coordenação" title="Acesso da coordenação">🔒</button><button id="sair" hidden>Sair</button></header>
 <section id="login" hidden><h2>Entrar</h2>
 <label for="user">Usuário</label><input id="user" autocomplete="username" autocapitalize="none">
 <label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password">
