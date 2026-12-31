@@ -142,7 +142,7 @@ async function gravar(fn){try{await fn();aviso();return true}catch(e){aviso("Nã
 function confirmar(txt,acao){const b=el("button",txt);let ok=false;b.onclick=()=>{if(ok)return acao();ok=true;b.textContent="Confirmar?";setTimeout(()=>{ok=false;b.textContent=txt},3000)};return b}
 
 function desenharMinistros(){
-  $("sel").replaceChildren(...ministros.map(m=>{const b=el("button",m.nome,"chip");b.type="button";b.setAttribute("aria-pressed",marcados.has(m.id));
+  $("sel").replaceChildren(...ministros.map(m=>{const b=el("button",m.nome+(m.novo?" · Novo":" · Antigo"),"chip");b.type="button";b.setAttribute("aria-pressed",marcados.has(m.id));
     b.onclick=()=>{marcados.has(m.id)?marcados.delete(m.id):marcados.add(m.id);b.setAttribute("aria-pressed",marcados.has(m.id));$("qtd").textContent=marcados.size};return b}));
   if(!ministros.length)$("sel").append(el("span","Adicione os ministros no quadro abaixo.","vazio"));
   $("lista").replaceChildren(...ministros.map(m=>{const c=el("span",m.nome,"chip"),x=confirmar("✕",()=>gravar(()=>db.doc("ministros/"+m.id).delete()));x.className="x";
@@ -232,23 +232,22 @@ function montarPlanilha(mes){
   const wb=new ExcelJS.Workbook();
   const ws=wb.addWorksheet("Escala",{pageSetup:{paperSize:9,orientation:"portrait",fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,printTitlesRow:"3:3",
     margins:{left:.4,right:.4,top:.5,bottom:.6,header:.2,footer:.3}},headerFooter:{oddFooter:"&CPágina &P de &N"}});
-  ws.columns=[{width:14},{width:14},{width:9},{width:23},{width:23},{width:18}];
-  const faixa=(n,texto,tam)=>{ws.mergeCells(n,1,n,6);const c=ws.getCell(n,1);c.value=texto;c.font={name:"Georgia",size:tam,color:{argb:"FF8C6614"}};c.alignment={horizontal:"center",vertical:"middle"};ws.getRow(n).height=tam*1.8};
+  ws.columns=[{width:15},{width:15},{width:10},{width:30},{width:23}];
+  const faixa=(n,texto,tam)=>{ws.mergeCells(n,1,n,5);const c=ws.getCell(n,1);c.value=texto;c.font={name:"Georgia",size:tam,color:{argb:"FF8C6614"}};c.alignment={horizontal:"center",vertical:"middle"};ws.getRow(n).height=tam*1.8};
   faixa(1,"Escala dos Ministros",20);
   faixa(2,titulo.charAt(0).toUpperCase()+titulo.slice(1),14);
   const borda={style:"thin",color:{argb:"FFC59B36"}};
   const linha=(n,valores,cor,fonte)=>{valores.forEach((v,i)=>{const c=ws.getCell(n,i+1);c.value=v;c.font=fonte;
     c.border={top:borda,left:borda,bottom:borda,right:borda};c.alignment={vertical:"middle",wrapText:true,horizontal:i<3?"center":"left"};
     if(cor)c.fill={type:"pattern",pattern:"solid",fgColor:{argb:cor}}})};
-  linha(3,["Data","Dia","Horário","Ministros antigos","Ministros novos","Observação"],"FFA67C1E",{bold:true,size:12,color:{argb:"FFFFFFFF"}});
+  linha(3,["Data","Dia","Horário","Ministros","Observação"],"FFA67C1E",{bold:true,size:12,color:{argb:"FFFFFFFF"}});
   ws.getRow(3).height=22;
   lista.forEach((e,i)=>{
     const d=new Date(e.data+"T12:00"),dia=d.toLocaleDateString("pt-BR",{weekday:"long"});
-    const ehNovo=m=>(ministros.find(x=>x.id===m.id||x.nome.toLowerCase()===m.nome.toLowerCase())||{}).novo;
-    const nomes=novo=>e.ministros.filter(m=>!!ehNovo(m)===novo).map(m=>nomeDe(m.id,m.nome)).join("\n"),antigos=nomes(false),novos=nomes(true),obs=e.obs||"";
-    linha(i+4,[d.toLocaleDateString("pt-BR"),dia.charAt(0).toUpperCase()+dia.slice(1),e.hora,antigos,novos,obs],i%2?"FFFBF4E1":null,{size:12});
+    const nomes=e.ministros.map(m=>nomeDe(m.id,m.nome)).join("\n"),obs=e.obs||"";
+    linha(i+4,[d.toLocaleDateString("pt-BR"),dia.charAt(0).toUpperCase()+dia.slice(1),e.hora,nomes,obs],i%2?"FFFBF4E1":null,{size:12});
     const linhas=(t,largura)=>t.split("\n").reduce((n,x)=>n+Math.max(1,Math.ceil(x.length/largura)),0);
-    ws.getRow(i+4).height=Math.max(linhas(antigos,20),linhas(novos,20),linhas(obs,15))*17+7;
+    ws.getRow(i+4).height=Math.max(linhas(nomes,26),linhas(obs,20))*17+7;
   });
   return wb;
 }
