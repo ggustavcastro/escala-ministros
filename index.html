@@ -77,6 +77,7 @@ body:not(.adm) #imprimir{display:none}
 #resultadoMes .sim .chip{background:#e3f4e7;border-color:#3d9a57;color:#1e6b34;font-weight:700}
 #resultadoMes .nao .chip{background:#fde8e8;border-color:#d25555;color:#a32020;font-weight:700}
 .servir{display:inline-block;margin-top:16px;padding:10px 26px;border-radius:30px;background:linear-gradient(135deg,#a67c1e,#c59b36);color:#fff;font-weight:700;text-decoration:none}
+button.tipo{font-size:.75rem;padding:1px 10px;margin:0;min-height:30px;border-color:var(--gold2)}
 </style>
 </head>
 <body>
@@ -104,7 +105,7 @@ body:not(.adm) #imprimir{display:none}
 </section>
 <section>
 <h2>Ministros</h2>
-<div class="row"><input id="nome" placeholder="Nome do ministro" aria-label="Nome do ministro" maxlength="80"><button class="main" id="add" style="flex:none" disabled>Adicionar</button></div>
+<div class="row"><input id="nome" placeholder="Nome do ministro" aria-label="Nome do ministro" maxlength="80"><select id="tipo" aria-label="Antigo ou novo"><option value="">Antigo</option><option value="novo">Novo</option></select><button class="main" id="add" style="flex:none" disabled>Adicionar</button></div>
 <div class="chips" id="lista" style="margin-top:14px"></div>
 </section>
 </div>
@@ -144,7 +145,9 @@ function desenharMinistros(){
   $("sel").replaceChildren(...ministros.map(m=>{const b=el("button",m.nome,"chip");b.type="button";b.setAttribute("aria-pressed",marcados.has(m.id));
     b.onclick=()=>{marcados.has(m.id)?marcados.delete(m.id):marcados.add(m.id);b.setAttribute("aria-pressed",marcados.has(m.id));$("qtd").textContent=marcados.size};return b}));
   if(!ministros.length)$("sel").append(el("span","Adicione os ministros no quadro abaixo.","vazio"));
-  $("lista").replaceChildren(...ministros.map(m=>{const c=el("span",m.nome,"chip"),x=confirmar("✕",()=>gravar(()=>db.doc("ministros/"+m.id).delete()));x.className="x";x.setAttribute("aria-label","Remover "+m.nome);c.append(x);return c}));
+  $("lista").replaceChildren(...ministros.map(m=>{const c=el("span",m.nome,"chip"),x=confirmar("✕",()=>gravar(()=>db.doc("ministros/"+m.id).delete()));x.className="x";
+    const t=el("button",m.novo?"Novo":"Antigo","tipo");t.title="Toque para mudar entre antigo e novo";
+    t.onclick=()=>gravar(()=>db.doc("ministros/"+m.id).set({nome:m.nome,novo:!m.novo}));c.append(t);x.setAttribute("aria-label","Remover "+m.nome);c.append(x);return c}));
   const atual=$("fm").value;
   $("fm").replaceChildren(new Option("Todos",""),...ministros.map(m=>new Option(m.nome,m.id)));
   $("fm").value=ministros.some(m=>m.id===atual)?atual:"";
@@ -186,7 +189,7 @@ function editar(e){editando=e.id;marcados=new Set(e.ministros.map(m=>m.id).filte
 
 $("add").onclick=async()=>{const nome=$("nome").value.trim();if(!nome)return aviso("Digite o nome do ministro.");
   if(ministros.some(m=>m.nome.toLowerCase()===nome.toLowerCase()))return aviso("Esse ministro já está cadastrado.");
-  const id=novoId();$("nome").value="";if(!await gravar(()=>db.doc("ministros/"+id).set({nome})))$("nome").value=nome};
+  const id=novoId();$("nome").value="";if(!await gravar(()=>db.doc("ministros/"+id).set({nome,novo:$("tipo").value==="novo"})))$("nome").value=nome};
 $("nome").onkeydown=e=>{if(e.key==="Enter"&&!$("add").disabled)$("add").click()};
 $("salvar").onclick=async()=>{const data=$("data").value,hora=$("hora").value;
   if(!data||!hora||!marcados.size)return aviso("Informe a data, o horário e pelo menos um ministro.");
@@ -229,22 +232,23 @@ function montarPlanilha(mes){
   const wb=new ExcelJS.Workbook();
   const ws=wb.addWorksheet("Escala",{pageSetup:{paperSize:9,orientation:"portrait",fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,printTitlesRow:"3:3",
     margins:{left:.4,right:.4,top:.5,bottom:.6,header:.2,footer:.3}},headerFooter:{oddFooter:"&CPágina &P de &N"}});
-  ws.columns=[{width:15},{width:15},{width:10},{width:30},{width:23}];
-  const faixa=(n,texto,tam)=>{ws.mergeCells(n,1,n,5);const c=ws.getCell(n,1);c.value=texto;c.font={name:"Georgia",size:tam,color:{argb:"FF8C6614"}};c.alignment={horizontal:"center",vertical:"middle"};ws.getRow(n).height=tam*1.8};
+  ws.columns=[{width:14},{width:14},{width:9},{width:23},{width:23},{width:18}];
+  const faixa=(n,texto,tam)=>{ws.mergeCells(n,1,n,6);const c=ws.getCell(n,1);c.value=texto;c.font={name:"Georgia",size:tam,color:{argb:"FF8C6614"}};c.alignment={horizontal:"center",vertical:"middle"};ws.getRow(n).height=tam*1.8};
   faixa(1,"Escala dos Ministros",20);
   faixa(2,titulo.charAt(0).toUpperCase()+titulo.slice(1),14);
   const borda={style:"thin",color:{argb:"FFC59B36"}};
   const linha=(n,valores,cor,fonte)=>{valores.forEach((v,i)=>{const c=ws.getCell(n,i+1);c.value=v;c.font=fonte;
     c.border={top:borda,left:borda,bottom:borda,right:borda};c.alignment={vertical:"middle",wrapText:true,horizontal:i<3?"center":"left"};
     if(cor)c.fill={type:"pattern",pattern:"solid",fgColor:{argb:cor}}})};
-  linha(3,["Data","Dia","Horário","Ministros","Observação"],"FFA67C1E",{bold:true,size:12,color:{argb:"FFFFFFFF"}});
+  linha(3,["Data","Dia","Horário","Ministros antigos","Ministros novos","Observação"],"FFA67C1E",{bold:true,size:12,color:{argb:"FFFFFFFF"}});
   ws.getRow(3).height=22;
   lista.forEach((e,i)=>{
     const d=new Date(e.data+"T12:00"),dia=d.toLocaleDateString("pt-BR",{weekday:"long"});
-    const nomes=e.ministros.map(m=>nomeDe(m.id,m.nome)).join(", "),obs=e.obs||"";
-    linha(i+4,[d.toLocaleDateString("pt-BR"),dia.charAt(0).toUpperCase()+dia.slice(1),e.hora,nomes,obs],i%2?"FFFBF4E1":null,{size:12});
+    const ehNovo=m=>(ministros.find(x=>x.id===m.id||x.nome.toLowerCase()===m.nome.toLowerCase())||{}).novo;
+    const nomes=novo=>e.ministros.filter(m=>!!ehNovo(m)===novo).map(m=>nomeDe(m.id,m.nome)).join("\n"),antigos=nomes(false),novos=nomes(true),obs=e.obs||"";
+    linha(i+4,[d.toLocaleDateString("pt-BR"),dia.charAt(0).toUpperCase()+dia.slice(1),e.hora,antigos,novos,obs],i%2?"FFFBF4E1":null,{size:12});
     const linhas=(t,largura)=>t.split("\n").reduce((n,x)=>n+Math.max(1,Math.ceil(x.length/largura)),0);
-    ws.getRow(i+4).height=Math.max(linhas(nomes,26),linhas(obs,20))*17+7;
+    ws.getRow(i+4).height=Math.max(linhas(antigos,20),linhas(novos,20),linhas(obs,15))*17+7;
   });
   return wb;
 }
