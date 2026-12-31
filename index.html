@@ -230,7 +230,7 @@ function montarPlanilha(mes){
   if(!lista.length)return null;
   const titulo=new Date(mes+"-15T12:00").toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
   const wb=new ExcelJS.Workbook();
-  const ws=wb.addWorksheet("Escala",{pageSetup:{paperSize:9,orientation:"portrait",fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,printTitlesRow:"3:3",
+  const ws=wb.addWorksheet("Escala",{pageSetup:{paperSize:9,orientation:"portrait",fitToPage:true,fitToWidth:1,fitToHeight:1,horizontalCentered:true,printTitlesRow:"3:3",
     margins:{left:.4,right:.4,top:.5,bottom:.6,header:.2,footer:.3}},headerFooter:{oddFooter:"&CPágina &P de &N"}});
   ws.columns=[{width:15},{width:15},{width:10},{width:30},{width:23}];
   const faixa=(n,texto,tam)=>{ws.mergeCells(n,1,n,5);const c=ws.getCell(n,1);c.value=texto;c.font={name:"Georgia",size:tam,color:{argb:"FF8C6614"}};c.alignment={horizontal:"center",vertical:"middle"};ws.getRow(n).height=tam*1.8};
