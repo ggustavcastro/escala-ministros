@@ -99,6 +99,13 @@ button.tipo{font-size:.75rem;padding:1px 10px;margin:0;min-height:30px;border-co
 <div class="row" style="margin-top:14px"><button class="main" id="salvar" disabled>Salvar escala</button><button id="cancelar" hidden>Cancelar edição</button></div>
 </section>
 <section>
+<h2>Sortear escala do mês</h2>
+<p class="vazio" style="margin:0">Sábado 19:00, domingo 08:30 e 19:00. São 4 ministros por missa, sem misturar novos e antigos.</p>
+<label for="mesSorteio">Mês</label><input type="month" id="mesSorteio">
+<button class="main" id="sortear" style="margin-top:14px">Sortear escala</button>
+<p id="msgSorteio" role="status" style="margin:8px 0 0;color:#8a3b12"></p>
+</section>
+<section>
 <h2>Quem serve no mês</h2>
 <label for="mesServe">Mês</label><input type="month" id="mesServe">
 <div id="resultadoMes"></div>
@@ -267,6 +274,65 @@ $("baixar").onclick=async()=>{
 $("mesServe").value=$("mes").value;
 $("mesServe").onchange=desenharMes;
 desenharMes();
+
+// Sorteio da escala do mês
+function tentarSorteio(mes,lista,existentes){
+  const grupos=[lista.filter(m=>m.novo),lista.filter(m=>!m.novo)].filter(g=>g.length>=4);
+  const dias={};lista.forEach(m=>dias[m.id]=[]);
+  const marcar=(id,data)=>{if(id in dias)dias[id].push(+data.slice(8))};
+  existentes.forEach(e=>e.ministros.forEach(m=>marcar(m.id,e.data)));
+  const [ano,mm]=mes.split("-").map(Number),novas=[];
+  for(let d=1;d<=new Date(ano,mm,0).getDate();d++){
+    const semana=new Date(ano,mm-1,d,12).getDay(),data=mes+"-"+String(d).padStart(2,"0");
+    for(const hora of semana===6?["19:00"]:semana===0?["08:30","19:00"]:[]){
+      if(existentes.some(e=>e.data===data&&e.hora===hora))continue;
+      // primeiro quem ainda não serviu; depois quem está há mais dias sem servir
+      const opcoes=grupos.map(g=>{
+        const quatro=g.map(m=>{const perto=Math.min(99,...dias[m.id].map(x=>Math.abs(x-d)));
+          return{m,custo:(dias[m.id].length?1000:0)+Math.max(0,7-perto)*500+dias[m.id].length*100+Math.random()*150}})
+          .sort((a,b)=>a.custo-b.custo).slice(0,4);
+        return{quatro,custo:quatro.reduce((n,x)=>n+x.custo,0)+Math.random()*800};
+      }).sort((a,b)=>a.custo-b.custo);
+      if(!opcoes.length)continue;
+      const escolhidos=opcoes[0].quatro.map(x=>x.m);
+      escolhidos.forEach(m=>marcar(m.id,data));
+      novas.push({data,hora,obs:"",sorteio:true,ministros:escolhidos.map(m=>({id:m.id,nome:m.nome}))});
+    }
+  }
+  const semServir=lista.filter(m=>!dias[m.id].length).map(m=>m.nome);
+  let proximas=0,equilibrio=0;
+  Object.values(dias).forEach(v=>{v.sort((a,b)=>a-b);equilibrio+=v.length*v.length;for(let k=1;k<v.length;k++)if(v[k]-v[k-1]<7)proximas++});
+  return{novas,semServir,proximas,nota:semServir.length*1e7+proximas*1e4+equilibrio};
+}
+// faz vários sorteios e fica com o melhor
+function sortearMes(mes,lista,existentes){
+  let melhor=tentarSorteio(mes,lista,existentes);
+  for(let k=0;k<500;k++){const t=tentarSorteio(mes,lista,existentes);if(t.nota<melhor.nota)melhor=t}
+  return melhor;
+}
+$("mesSorteio").value=$("mes").value;
+$("sortear").onclick=async()=>{
+  const msg=t=>$("msgSorteio").textContent=t;msg("");
+  const mes=$("mesSorteio").value;
+  if(!mes)return msg("Escolha o mês.");
+  const doMes=escalas.filter(e=>e.data.startsWith(mes));
+  const antigas=doMes.filter(e=>e.sorteio),mantidas=doMes.filter(e=>!e.sorteio);
+  const {novas,semServir,proximas}=sortearMes(mes,ministros,mantidas);
+  if(!ministros.filter(m=>m.novo).length&&ministros.length<4||![true,false].some(n=>ministros.filter(m=>!!m.novo===n).length>=4))
+    return msg("É preciso ter pelo menos 4 ministros antigos ou 4 novos.");
+  if(!novas.length)return msg("Todas as missas desse mês já têm escala feita à mão.");
+  if(antigas.length&&!confirm("Sortear de novo? As "+antigas.length+" escalas sorteadas antes nesse mês serão substituídas."))return;
+  $("sortear").disabled=true;
+  const ok=await gravar(()=>{const lote=db.batch();
+    antigas.forEach(e=>lote.delete(db.doc("escalas/"+e.id)));
+    novas.forEach(e=>lote.set(db.doc("escalas/"+novoId()),e));
+    return lote.commit()});
+  $("sortear").disabled=false;
+  if(!ok)return msg("O sorteio não foi salvo.");
+  msg(novas.length+" escalas sorteadas. "+
+    (semServir.length?"Ficaram sem servir: "+semServir.join(", ")+".":"Todos os ministros servem pelo menos uma vez.")+
+    (proximas?" Atenção: houve "+proximas+" repetição(ões) com menos de 7 dias de intervalo.":""));
+};
 </script>
 </body>
 </html>
